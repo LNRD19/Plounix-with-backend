@@ -1,15 +1,32 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Navbar } from '@/components/ui/navbar'
 import { PageHeader } from '@/components/ui/page-header'
 import { Trophy, Calendar, Users, Target, TrendingUp, PiggyBank, Coffee, BookOpen } from 'lucide-react'
+import { supabase } from '@/lib/supabase'
 
 export default function MoneyMissionsPage() {
   const [joinedMissions, setJoinedMissions] = useState<string[]>([])
+  const [memberCount, setMemberCount] = useState<number | null>(null)
+
+  useEffect(() => {
+    const fetchMemberCount = async () => {
+      // Count users from the auth.users table
+      const { count, error } = await supabase
+        .from('user_profiles')
+        .select('user_id', { count: 'exact', head: true })
+      if (!error && typeof count === 'number') {
+        setMemberCount(count)
+      } else {
+        setMemberCount(null)
+      }
+    }
+    fetchMemberCount()
+  }, [])
 
   const joinMission = (missionId: string) => {
     if (!joinedMissions.includes(missionId)) {
@@ -270,7 +287,7 @@ export default function MoneyMissionsPage() {
           <Card>
             <CardContent className="text-center pt-6">
               <Users className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-              <h3 className="text-2xl font-bold">1,247</h3>
+              <h3 className="text-2xl font-bold">{memberCount !== null ? memberCount.toLocaleString() : '...'}</h3>
               <p className="text-gray-600">Community Members</p>
             </CardContent>
           </Card>

@@ -34,30 +34,24 @@ export interface Database {
       user_profiles: {
         Row: {
           user_id: string
-          financial_data: any // JSONB
-          preferences: any // JSONB
-          ai_insights: any // JSONB
-          persona_data: any // JSONB
-          created_at: string
-          updated_at: string
+          user_email: string
+          first_name: string
+          last_name: string
+          user_time: string
         }
         Insert: {
           user_id: string
-          financial_data?: any
-          preferences?: any
-          ai_insights?: any
-          persona_data?: any
-          created_at?: string
-          updated_at?: string
+          user_email: string
+          first_name: string
+          last_name: string
+          user_time?: string
         }
         Update: {
           user_id?: string
-          financial_data?: any
-          preferences?: any
-          ai_insights?: any
-          persona_data?: any
-          created_at?: string
-          updated_at?: string
+          user_email?: string
+          first_name?: string
+          last_name?: string
+          user_time?: string
         }
       }
       chat_history: {
@@ -170,10 +164,29 @@ export type FinancialMemoryUpdate = Database['public']['Tables']['financial_memo
 export interface AuthUser {
   id: string
   email: string
-  user_metadata?: {
-    full_name?: string
-    avatar_url?: string
-  }
+      user_profiles: {
+        Row: {
+          user_id: string
+          user_email: string
+          first_name: string
+          last_name: string
+          user_time: string
+        }
+        Insert: {
+          user_id: string
+          user_email: string
+          first_name: string
+          last_name: string
+          user_time?: string
+        }
+        Update: {
+          user_id?: string
+          user_email?: string
+          first_name?: string
+          last_name?: string
+          user_time?: string
+        }
+      }
 }
 
 export interface AuthSession {
@@ -184,50 +197,44 @@ export interface AuthSession {
   user: AuthUser
 }
 
-export interface AuthResponse {
-  user: AuthUser | null
-  session: AuthSession | null
-  error: Error | null
-}
-
 // ================================
 // FINANCIAL DATA TYPES
 // ================================
 
 export interface FinancialData {
-  income?: number
-  expenses?: {
-    housing?: number
-    food?: number
-    transportation?: number
-    utilities?: number
-    entertainment?: number
-    savings?: number
-    other?: number
+  income: number
+  expenses: {
+    housing: number
+    food: number
+    transportation: number
+    utilities: number
+    entertainment: number
+    savings: number
+    other: number
   }
-  assets?: {
-    cash?: number
-    savings?: number
-    investments?: number
-    real_estate?: number
+  assets: {
+    cash: number
+    savings: number
+    investments: number
+    real_estate: number
   }
-  liabilities?: {
-    credit_cards?: number
-    loans?: number
-    mortgages?: number
+  liabilities: {
+    credit_cards: number
+    loans: number
+    mortgages: number
   }
-  goals?: {
-    emergency_fund?: number
-    retirement?: number
-    education?: number
-    travel?: number
-    custom?: Array<{
-      name: string
-      amount: number
-      deadline: string
-    }>
+  goals: {
+    emergency_fund: number
+    retirement: number
+    education: number
+    travel: number
+    custom: any[]
   }
 }
+
+// ================================
+// USER PREFERENCES TYPES
+// ================================
 
 export interface UserPreferences {
   theme?: 'light' | 'dark'
@@ -245,6 +252,10 @@ export interface UserPreferences {
     personalized_ads?: boolean
   }
 }
+
+// ================================
+// AI INSIGHTS TYPES
+// ================================
 
 export interface AIInsights {
   financial_health_score?: number
@@ -269,6 +280,10 @@ export interface AIInsights {
     badges_earned?: string[]
   }
 }
+
+// ================================
+// PERSONA DATA TYPES
+// ================================
 
 export interface PersonaData {
   financial_persona?: 'saver' | 'spender' | 'investor' | 'beginner'

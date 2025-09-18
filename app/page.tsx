@@ -82,14 +82,14 @@ export default function HomePage() {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/dashboard">
+                <Link href="/auth/register">
                   <Button size="lg" className="text-lg px-8 py-4 w-full sm:w-auto">
                     <Bot className="w-5 h-5 mr-2" />
                     Start Your Journey
                     <ArrowRight className="w-5 h-5 ml-2" />
                   </Button>
                 </Link>
-                <Link href="/ai-assistant">
+                <Link href="/auth/login">
                   <Button variant="outline" size="lg" className="text-lg px-8 py-4 w-full sm:w-auto">
                     <MessageCircle className="w-5 h-5 mr-2" />
                     Chat with AI

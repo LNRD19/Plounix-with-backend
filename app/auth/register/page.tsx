@@ -49,13 +49,6 @@ export default function RegisterPage() {
     }
 
     try {
-      // const fullName = `${formData.firstName} ${formData.lastName}`
-      // const { user, error: signUpError } = await signUp(
-      //   formData.email,
-      //   formData.password,
-      //   { full_name: fullName }
-      // )
-
       const fullName = `${formData.firstName} ${formData.lastName}`
       const { user, error: signUpError } = await signUp(
         formData.email,
@@ -66,11 +59,36 @@ export default function RegisterPage() {
       if (signUpError) {
         setError(signUpError.message)
       } else if (user) {
-        setMessage('Account created successfully! Please check your email to verify your account.')
-        // Redirect to login after 3 seconds
-        setTimeout(() => {
-          router.push('/auth/login?message=Please verify your email before logging in')
-        }, 3000)
+        // Insert user profile (excluding password)
+        // You must have a user_profiles table in Supabase:
+        /*
+        CREATE TABLE user_profiles (
+          user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+          first_name text,
+          last_name text,
+          email text,
+          created_at timestamp with time zone DEFAULT timezone('utc'::text, now()),
+          updated_at timestamp with time zone DEFAULT timezone('utc'::text, now())
+        );
+        */
+        const { error: profileError } = await fetch('/api/create-profiles', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: user.id,
+            user_email: formData.email,
+            first_name: formData.firstName,
+            last_name: formData.lastName
+          })
+        }).then(res => res.json())
+        if (profileError) {
+          setError('Account created, but failed to save profile.')
+        } else {
+          setMessage('Account created successfully! Please check your email to verify your account.')
+          setTimeout(() => {
+            router.push('/auth/login?message=Please verify your email before logging in')
+          }, 3000)
+        }
       }
     } catch (err) {
       setError('An unexpected error occurred. Please try again.')
@@ -286,3 +304,4 @@ export default function RegisterPage() {
     </div>
   )
 }
+

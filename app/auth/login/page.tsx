@@ -14,8 +14,7 @@ export default function LoginPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [showPassword, setShowPassword] = useState(false)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [form, setForm] = useState({ email: '', password: '', full_name: '', avatar_url: '' /* ...other fields */ })
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
@@ -27,17 +26,21 @@ export default function LoginPage() {
     }
   }, [searchParams])
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     setError('')
 
     try {
-      const result = await auth.signIn(email, password)
+      const result = await auth.signIn(form.email, form.password)
       
       if (result.success) {
         // Redirect to AI assistant or dashboard
-        router.push('/ai-assistant')
+        router.push('/dashboard')
       } else {
         setError(result.error || 'Login failed')
       }
@@ -71,7 +74,7 @@ export default function LoginPage() {
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Bot className="w-8 h-8 text-primary" />
                 </div>
-                <CardTitle className="text-2xl font-bold">Welcome Back!</CardTitle>
+                <CardTitle className="text-2xl font-bold">Welcome to Plounix</CardTitle>
                 <p className="text-gray-600 mt-2">
                   Continue your financial journey with your AI kuya/ate
                 </p>
@@ -93,8 +96,9 @@ export default function LoginPage() {
                       <Input
                         type="email"
                         placeholder="juan@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        value={form.email}
+                        onChange={handleChange}
+                        name="email"
                         className="h-12"
                         required
                         disabled={isLoading}
@@ -109,8 +113,9 @@ export default function LoginPage() {
                         <Input
                           type={showPassword ? 'text' : 'password'}
                           placeholder="Enter your password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
+                          value={form.password}
+                          onChange={handleChange}
+                          name="password"
                           className="h-12 pr-12"
                           required
                           disabled={isLoading}

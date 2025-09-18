@@ -14,6 +14,7 @@ export function Navbar({ currentPage }: NavbarProps) {
   const { user, signOut } = useAuth()
   const router = useRouter()
   const [mounted, setMounted] = useState(false)
+  const [showLogoutPrompt, setShowLogoutPrompt] = useState(false)
 
   useEffect(() => {
     setMounted(true)
@@ -29,24 +30,22 @@ export function Navbar({ currentPage }: NavbarProps) {
     { name: 'Resources', href: '/resource-hub', icon: Database },
   ]
 
-  const handleLogout = async () => {
-    if (confirm('Are you sure you want to log out?')) {
-      try {
-        await signOut()
-        // Clear any cached data
-        if (typeof window !== 'undefined') {
-          localStorage.clear()
-          sessionStorage.clear()
-        }
-        // Redirect to login with success message
-        router.push('/auth/login?message=logged-out')
-      } catch (error) {
-        console.error('Logout error:', error)
-        // Fallback: force redirect even if signOut fails
-        router.push('/auth/login')
+  const handleLogout = () => setShowLogoutPrompt(true)
+  const confirmLogout = async () => {
+    try {
+      await signOut()
+      if (typeof window !== 'undefined') {
+        localStorage.clear()
+        sessionStorage.clear()
       }
+      router.push('/auth/login?message=logged-out')
+    } catch (error) {
+      console.error('Logout error:', error)
+      router.push('/page')
     }
+    setShowLogoutPrompt(false)
   }
+  const cancelLogout = () => setShowLogoutPrompt(false)
 
   // Don't render user info until mounted to avoid hydration issues
   if (!mounted) {
@@ -68,73 +67,93 @@ export function Navbar({ currentPage }: NavbarProps) {
   }
 
   return (
-    <nav className="bg-white border-b sticky top-0 z-50">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <div className="flex items-center space-x-3">
-            <PlounixLogo className="text-primary" size="md" />
-            <span className="text-xl font-bold text-primary">Plounix</span>
-          </div>
+    <>
+      <nav className="bg-white border-b sticky top-0 z-50">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <div className="flex items-center space-x-3">
+              <PlounixLogo className="text-primary" size="md" />
+              <span className="text-xl font-bold text-primary">Plounix</span>
+            </div>
 
-          {/* Navigation Items */}
-          <nav className="hidden md:flex items-center space-x-6">
-            {navItems.map((item) => (
-              <Link key={item.name} href={item.href}>
+            {/* Navigation Items */}
+            <nav className="hidden md:flex items-center space-x-6">
+              {navItems.map((item) => (
+                <Link key={item.name} href={item.href}>
+                  <Button 
+                    variant={currentPage === item.name.toLowerCase() || (currentPage === 'tools' && item.name === 'Digital Tools') ? "default" : "ghost"}
+                    size="sm"
+                    className="flex items-center space-x-2"
+                  >
+                    <item.icon className="w-4 h-4" />
+                    <span>{item.name}</span>
+                  </Button>
+                </Link>
+              ))}
+              <Link href="/add-transaction">
                 <Button 
-                  variant={currentPage === item.name.toLowerCase() || (currentPage === 'tools' && item.name === 'Digital Tools') ? "default" : "ghost"}
+                  variant="outline"
                   size="sm"
                   className="flex items-center space-x-2"
                 >
-                  <item.icon className="w-4 h-4" />
-                  <span>{item.name}</span>
+                  <Plus className="w-4 h-4" />
+                  <span>Add</span>
                 </Button>
               </Link>
-            ))}
-            <Link href="/add-transaction">
-              <Button 
-                variant="outline"
-                size="sm"
-                className="flex items-center space-x-2"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add</span>
-              </Button>
-            </Link>
-          </nav>
+            </nav>
 
-          {/* User Profile/Logout */}
-          <div className="flex items-center space-x-4">
-            {user ? (
-              <>
-                <span className="text-sm text-gray-600 hidden sm:block">
-                  Hi, {user.name || user.email.split('@')[0]}!
-                </span>
-                <Link href="/profile">
+            {/* User Profile/Logout */}
+            <div className="flex items-center space-x-4">
+              {user ? (
+                <>
+                  <span className="text-sm text-gray-600 hidden sm:block">
+                    Hi, {user.name || user.email.split('@')[0]}!
+                  </span>
+                  <Link href="/profile">
+                    <Button 
+                      variant={currentPage === "profile" ? "default" : "ghost"} 
+                      size="icon"
+                    >
+                      <User className="w-4 h-4" />
+                    </Button>
+                  </Link>
                   <Button 
-                    variant={currentPage === "profile" ? "default" : "ghost"} 
-                    size="icon"
+                    variant="ghost" 
+                    onClick={handleLogout}
+                    className="text-gray-600 hover:text-primary"
                   >
-                    <User className="w-4 h-4" />
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Log Out
                   </Button>
+                </>
+              ) : (
+                <Link href="/app/page">
+                  <Button variant="default">Log In</Button>
                 </Link>
-                <Button 
-                  variant="ghost" 
-                  onClick={handleLogout}
-                  className="text-gray-600 hover:text-primary"
-                >
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Log Out
-                </Button>
-              </>
-            ) : (
-              <Link href="/auth/login">
-                <Button variant="default">Log In</Button>
-              </Link>
-            )}
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Logout Prompt */}
+      {showLogoutPrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+          <div className="bg-white rounded-lg shadow-lg p-8 max-w-sm w-full">
+            <h2 className="text-xl font-bold mb-4">Log Out</h2>
+            <p className="mb-6">Are you sure you want to log out?</p>
+            <div className="flex justify-end space-x-3">
+              <Button variant="outline" onClick={cancelLogout}>
+                No
+              </Button>
+              <Button variant="destructive" onClick={confirmLogout}>
+                Log Out
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
